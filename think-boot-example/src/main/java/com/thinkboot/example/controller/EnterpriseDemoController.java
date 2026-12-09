@@ -5,6 +5,7 @@ import com.thinkboot.example.service.UserService;
 import com.thinkboot.security.annotation.DistributedLock;
 import com.thinkboot.security.annotation.Idempotent;
 import com.thinkboot.security.service.IdempotentTokenService;
+import com.thinkboot.web.annotation.OperationLog;
 import com.thinkboot.web.result.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,6 +41,7 @@ public class EnterpriseDemoController {
 
     @PostMapping("/submit")
     @Idempotent(time = 5, message = "请勿重复提交，5秒内只能提交一次")
+    @OperationLog(title = "企业级特性示例", description = "幂等提交", businessType = OperationLog.BusinessType.OTHER)
     @Operation(summary = "幂等性提交示例")
     public R<String> idempotentSubmit(@RequestBody Map<String, Object> data) {
         return R.ok("提交成功：" + data);

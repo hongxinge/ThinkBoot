@@ -2,8 +2,10 @@ package com.thinkboot.example;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thinkboot.example.controller.ClientApiExampleController;
+import com.thinkboot.example.controller.EnterpriseDemoController;
 import com.thinkboot.example.entity.User;
 import com.thinkboot.security.aspect.DistributedLockAspect;
+import com.thinkboot.web.annotation.OperationLog;
 import com.thinkboot.web.aspect.RateLimitAspect;
 import com.thinkboot.web.handler.GlobalExceptionHandler;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +15,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,5 +68,14 @@ class FrameworkCodeContractTest {
         String json = new ObjectMapper().writeValueAsString(user);
         assertFalse(json.contains("password"),
                 "面向客户端的实体不得把 BCrypt 密码哈希输出到响应体");
+    }
+
+    @Test
+    @DisplayName("示例必须提供 @OperationLog 用法，保证操作日志链路可观察")
+    void operationLogExampleMustExist() throws Exception {
+        Method method = EnterpriseDemoController.class.getMethod("idempotentSubmit", Map.class);
+        OperationLog annotation = method.getAnnotation(OperationLog.class);
+        assertNotNull(annotation, "示例接口必须标注 @OperationLog，否则日志表恒为空");
+        assertEquals(OperationLog.BusinessType.OTHER, annotation.businessType());
     }
 }

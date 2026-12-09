@@ -1400,6 +1400,8 @@ public class ApiController {
 
 ### 使用操作日志注解
 
+> 示例工程已在 `POST /demo/submit` 接入该注解。执行 `operation_log.sql` 建表后调用该接口，日志会异步写入 `sys_operation_log`；CI 与本机冒烟均校验落库结果。避免把注解加在登录接口或返回用户实体的接口上——切面会把响应体 `toString()` 写入日志。
+
 ```java
 @RestController
 @RequestMapping("/api/user")
@@ -1615,3 +1617,7 @@ private String password;
 
 - GitHub: https://github.com/hongxinge/ThinkBoot
 - Gitee: https://gitee.com/hongxinge/think-boot
+
+---
+
+> 本框架由虹芯格团队维护。团队产品：[虹芯格便民平台](https://www.hongxinge.com)（本地生活信息免费发布）。

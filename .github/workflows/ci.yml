@@ -125,6 +125,21 @@ jobs:
             exit 1
           fi
           echo "密码脱敏: PASS"
+
+          SUBMIT_BODY=$(curl -s -H "Authorization: $TOKEN" -H 'Content-Type: application/json' -d '{"case":"ci-operation-log"}' "$BASE/demo/submit")
+          echo "$SUBMIT_BODY" | grep -q '"code":200' || { echo "::error::/demo/submit 调用失败: $SUBMIT_BODY"; tail -50 app.log; exit 1; }
+          LOG_COUNT=0
+          for j in $(seq 1 10); do
+            LOG_COUNT=$(docker exec "${{ job.services.mysql.id }}" mysql -uroot -proot thinkboot -N -e "SELECT COUNT(*) FROM sys_operation_log WHERE request_url='/demo/submit'" 2>/dev/null | tr -d '\r')
+            if [ "${LOG_COUNT:-0}" -gt 0 ]; then break; fi
+            sleep 1
+          done
+          if [ "${LOG_COUNT:-0}" -le 0 ]; then
+            echo "::error::@OperationLog 未落库"
+            tail -80 app.log
+            exit 1
+          fi
+          echo "操作日志落库: $LOG_COUNT 条"
           if grep -q "ERROR" app.log; then
             echo "::error::启动日志存在 ERROR"
             grep -n "ERROR" app.log
