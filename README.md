@@ -1,5 +1,7 @@
 # ThinkBoot
 
+> 📖 **官网文档**：[https://think.hongxinge.com/](https://think.hongxinge.com/)
+
 <p align="center">
   <b>轻量级 Spring Boot 3 快速开发框架</b>
 </p>
